@@ -1,90 +1,86 @@
-# TrueNavi API
+<h1 align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="design/wordmark-dark.svg">
+    <img src="design/wordmark.svg" width="420" alt="truenavi api">
+  </picture>
+</h1>
 
-This is the backend API for [TrueNavi](https://github.com/dejesusbg/truenavi), a voice-controlled navigation app to assist visually impaired users in navigating urban environments.
+<p align="center"><b>The map behind TrueNavi.</b><br>It keeps the places and paths, and finds the shortest way.</p>
 
-## Installation
-1. Clone the repository:
+
+[TrueNavi](https://github.com/dejesusbg/truenavi) is an app that guides blind people by voice. This is the part you don't see: it saves the map
+that someone draws, and answers "how do I get from here to there?"
+
+## What you can ask it
+
+- "Which places are there?" `GET /api/nodes`
+- "Which ones are near me?" `GET /api/nodes/radius/:lat/:lng/:distance`
+- "What's the shortest way from A to B?" `GET /api/routes/:start/:end`
+- "What language does this phone use?" `GET /api/preferences`
+- "Add this place to the map." `POST /api/nodes`
+
+[See everything it can do](docs/details.md)
+
+## Get TrueNavi API
+
+You need [Node.js](https://nodejs.org) and [MongoDB](https://www.mongodb.com/docs/manual/installation/).
+
+1. Download it:
+
    ```sh
-   git clone https://github.com/dejesusbg/truenavi-api.git
-   ```
-2. Navigate to the project directory:
-   ```sh
-   cd truenavi-api
-   ```
-3. Install the dependencies:
-   ```sh
+   git clone https://github.com/dejesusbg/truenavi-api.git && cd truenavi-api
    npm install
+   npm install --no-save @types/express-serve-static-core@5.0.6
    ```
 
-## Usage
-1. Build the project:
+2. Create a file called `.env`. Use a long, random secret:
+
    ```sh
-   npm run build
+   MONGO_URI=mongodb://localhost:27017/truenavi
+   JWT_SECRET=a-long-random-text
+   JWT_EXPIRE=30d
    ```
-2. Start the server:
+
+3. Start it:
+
    ```sh
-   npm start
+   npm run build && npm start
    ```
-3. For development, you can use `nodemon` to automatically restart the server on file changes:
+
+4. Open [localhost:5000](http://localhost:5000). It should say "TrueNavi API is running..."
+
+## How to use it
+
+1. **Create an admin:**
+
    ```sh
-   npm run dev
+   curl -X POST localhost:5000/api/auth/register -H "Content-Type: application/json" \
+     -d '{"name": "Your name", "email": "you@example.com", "password": "a-good-password"}'
    ```
 
-## API Endpoints
-The base URL for all API endpoints is `/api`.
+2. **Draw the map** on the [TrueNavi website](https://github.com/dejesusbg/truenavi), signing in as that admin.
+3. **Use the app.** It asks this API for the rest.
 
-### Auth
-- `POST /auth/register`: Register a new user.
-- `POST /auth/login`: Login a user.
-- `GET /auth/logout`: Logout a user.
+## Is it safe?
 
-### Admin
-- `GET /admin`: Get all admins (protected).
-- `PUT /admin/:id`: Update an admin (protected).
-- `DELETE /admin/:id`: Delete an admin (protected).
+- Passwords are saved scrambled, never as you typed them.
+- Only admins can change the map.
+- **Anyone who can reach the API can create an admin.** Close `/api/auth/register` before you put it on the internet.
+- It doesn't know who uses the app. Each phone is just a random number.
 
-### Nodes
-- `GET /nodes`: Get all nodes.
-- `GET /nodes/:id`: Get a single node (protected).
-- `POST /nodes`: Create a new node (protected).
-- `PUT /nodes/:id`: Update a node (protected).
-- `DELETE /nodes/:id`: Delete a node (protected).
-- `GET /nodes/radius/:lat/:lng/:distance`: Get nodes within a certain radius.
+## Questions
 
-### Edges
-- `GET /edges`: Get all edges (protected).
-- `GET /edges/:id`: Get a single edge (protected).
-- `POST /edges`: Create a new edge (protected).
-- `PUT /edges/:id`: Update an edge (protected).
-- `DELETE /edges/:id`: Delete an edge (protected).
-- `GET /edges/node/:nodeId`: Get all edges connected to a node (protected).
+**Why can't I sign in?** Check that `.env` has `JWT_SECRET` and `JWT_EXPIRE`. Without them it can't create your token.
 
-### Preferences
-- `GET /preferences`: Get user preferences.
-- `PUT /preferences`: Update user preferences.
+**Why is port 5000 taken?** On a Mac, AirPlay uses it. Add `PORT=5001` to `.env`, and use that number in TrueNavi too.
 
-### Routes
-- `GET /routes/:startNodeId/:endNodeId`: Calculate a route between two nodes.
-## Technologies Used
-- **Node.js**: A JavaScript runtime built on Chrome's V8 JavaScript engine.
-- **Express**: A minimal and flexible Node.js web application framework.
-- **MongoDB**: A NoSQL document-oriented database.
-- **TypeScript**: A typed superset of JavaScript that compiles to plain JavaScript.
-- **Docker**: A platform for developing, shipping, and running applications in containers.
+**What is that second `npm install` for?** A newer version of that package is stricter, and the build stops with an error. This uses the one that works.
 
-## Docker
-You can also run this application using Docker.
+**Can I use Docker?** Not right now, for the same reason. If you add that package to `package.json` with version `5.0.6`, `docker compose up --build` can build it,
+and it brings its own MongoDB.
 
-1. Make sure you have Docker Compose installed.
-2. Run the following command to start the application and the MongoDB database:
-   ```sh
-   docker-compose up
-   ```
-3. To run in detached mode:
-   ```sh
-   docker-compose up -d
-   ```
-4. To stop the services:
-    ```sh
-    docker-compose down
-    ```
+**Why did my change not appear?** `npm run dev` watches the built files. Run `npm run build` after you change something.
+
+## Want to help?
+
+[Open an issue](https://github.com/dejesusbg/truenavi-api/issues) if something breaks, or look at [the app and the website](https://github.com/dejesusbg/truenavi).
