@@ -84,3 +84,5 @@ and it brings its own MongoDB.
 ## Want to help?
 
 [Open an issue](https://github.com/dejesusbg/truenavi-api/issues) if something breaks, or look at [the app and the website](https://github.com/dejesusbg/truenavi).
+
+[MIT license](LICENSE)
