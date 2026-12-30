@@ -61,25 +61,11 @@ You need [Node.js](https://nodejs.org) and [MongoDB](https://www.mongodb.com/doc
 2. **Draw the map** on the [TrueNavi website](https://github.com/dejesusbg/truenavi), signing in as that admin.
 3. **Use the app.** It asks this API for the rest.
 
-## Is it safe?
-
-- Passwords are saved scrambled, never as you typed them.
-- Only admins can change the map.
-- **Anyone who can reach the API can create an admin.** Close `/api/auth/register` before you put it on the internet.
-- It doesn't know who uses the app. Each phone is just a random number.
-
 ## Questions
 
 **Why can't I sign in?** Check that `.env` has `JWT_SECRET` and `JWT_EXPIRE`. Without them it can't create your token.
 
 **Why is port 5000 taken?** On a Mac, AirPlay uses it. Add `PORT=5001` to `.env`, and use that number in TrueNavi too.
-
-**What is that second `npm install` for?** A newer version of that package is stricter, and the build stops with an error. This uses the one that works.
-
-**Can I use Docker?** Not right now, for the same reason. If you add that package to `package.json` with version `5.0.6`, `docker compose up --build` can build it,
-and it brings its own MongoDB.
-
-**Why did my change not appear?** `npm run dev` watches the built files. Run `npm run build` after you change something.
 
 ## Want to help?
 
